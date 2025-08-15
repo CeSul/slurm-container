@@ -42,7 +42,9 @@ export PATH=/opt/slurm/bin:$PATH
 
 # Simulate the actual workload (your job's commands)
 #LD_PRELOAD=/usr/lib64/libfaketime/libfaketime.so.1 sleep {duration}
+date
 sleep {duration}
+date
 
 # After the job finishes, log additional job details
 {{
@@ -57,6 +59,7 @@ sleep {duration}
 
 # Create log directory if it doesn't exist
 os.makedirs('./log', exist_ok=True)
+submit_log=open('./log/submit_log.log','a')
 
 # Iterate over each row in the DataFrame
 for index, row in df.iterrows():
@@ -97,4 +100,6 @@ for index, row in df.iterrows():
 
     # Submit the job using sbatch
     os.system(f"sudo -u {user_id} /opt/slurm/bin/sbatch {job_script_filename}")
+    submit_log.write('[%s] Submit %d\n' %(time.time(),index))
     #print(f"sudo -u {user_id} /opt/slurm-22.05.2/bin/sbatch {job_script_filename}")
+close(submit_log)
