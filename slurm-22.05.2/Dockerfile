@@ -11,7 +11,7 @@ ENV SLURM_CONFDIR   ${SLURM_CONFDIR}
 
 
 RUN zypper install -y       \
-    nano		    \
+    nano		            \
     munge                   \
     munge-devel             \
     libnuma1                \
@@ -57,8 +57,6 @@ RUN zypper install -y python3-pip
 
 RUN useradd -M slurm
 
-#RUN git clone https://github.com/wolfcw/libfaketime.git && cd libfaketime && make &&make install
-RUN echo '+0 x1' > /etc/faketimerc
 
 
 RUN mkdir -p /var/log/slurm && chown slurm /var/log/slurm
@@ -119,11 +117,13 @@ RUN chmod -R 777 /home/spack/
 RUN chmod -R 777 /home/spack/log
 COPY script_create_users_and_groups.py script_create_slurm_users_and_accounts.py create_slurm_jobs.py /home/spack/
 COPY slurm_anon_epyc64_10days /home/spack/
+#COPY subset_started /home/spack/slurm_anon_epyc64_10days 
 COPY restart_slurmd.sh /home/spack/
 COPY example_job.sh /home/spack/
 COPY fix_slurm_conf.sh /home/spack/
 COPY my.cnf /etc
 COPY slurm.conf_generator.py /home/spack
+COPY simulate_and_sacct.sh /home/spack
 RUN pip install pandas
 RUN cd /home/spack && python3 script_create_slurm_users_and_accounts.py && python3 script_create_users_and_groups.py
 RUN source /home/spack/create_users_and_groups.sh || true
@@ -131,3 +131,7 @@ RUN source /home/spack/create_users_and_groups.sh || true
 RUN echo "Step 1, Run: docker run --detach --rm -it -e SLURM_NUMNODES=171 slurm-22.05.2"
 RUN echo "Step 2, Run: docker attach dockerid"
 RUN echo "Step 3, Run: sh /home/spack/fix_slurm_conf.sh"
+
+RUN echo '+0 x30' > /etc/faketimerc
+#RUN echo '+0 x100' > /etc/faketimerc
+RUN echo /usr/lib64/libfaketime/libfaketime.so.1 > /etc/ld.so.preload
